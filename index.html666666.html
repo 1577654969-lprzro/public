@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>放松空间 - Relaxation Zone</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Noto+Sans+SC:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-dark: #0a0a0f;
+            --neon-cyan: #00ffff;
+            --neon-pink: #ff00ff;
+            --neon-yellow: #ffff00;
+            --neon-green: #00ff88;
+            --card-bg: rgba(255, 255, 255, 0.03);
+            --card-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: var(--bg-dark);
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(90deg, rgba(0,255,255,0.03) 1px, transparent 1px),
+                linear-gradient(rgba(0,255,255,0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 0;
+        }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5rem;
+            background: linear-gradient(90deg, var(--neon-cyan), var(--neon-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { filter: drop-shadow(0 0 10px var(--neon-cyan)); }
+            to { filter: drop-shadow(0 0 20px var(--neon-pink)); }
+        }
+
+        .subtitle {
+            color: rgba(255, 255, 255, 0.6);
+            margin-top: 10px;
+            font-size: 1rem;
+        }
+
+        .game-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin: 30px 0;
+        }
+
+        .tab-btn {
+            font-family: 'Orbitron', sans-serif;
+            padding: 12px 25px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            color: #fff;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .tab-btn:hover {
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.3);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, rgba(0, 255, 255, 0.2), rgba(255, 0, 255, 0.2));
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.4);
+        }
+
+        .game-area {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 30px;
+            min-height: 500px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-panel {
+            display: none;
+            width: 100%;
+            height: 100%;
+        }
+
+        .game-panel.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        #bubble-game {
+            position: relative;
+            width: 100%;
+            height: 450px;
+            cursor: crosshair;
+        }
+
+        .bubble {
+            position: absolute;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: transform 0.1s ease;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .bubble:hover {
+            transform: scale(1.1);
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .bubble.explode {
+            animation: explode 0.4s ease-out forwards;
+        }
+
+        @keyframes explode {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(2); opacity: 0; }
+        }
+
+        #stress-game {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 450px;
+        }
+
+        .stress-ball {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, var(--neon-cyan), var(--neon-pink));
+            cursor: grab;
+            transition: transform 0.1s ease, box-shadow 0.3s ease;
+            box-shadow: 
+                0 0 30px rgba(0, 255, 255, 0.5),
+                0 0 60px rgba(255, 0, 255, 0.3);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .stress-ball:active {
+            cursor: grabbing;
+        }
+
+        .stress-ball.squeezed {
+            transform: scale(0.8);
+            box-shadow: 
+                0 0 50px rgba(255, 255, 0, 0.8),
+                0 0 100px rgba(255, 0, 255, 0.5);
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 30px rgba(0, 255, 255, 0.5), 0 0 60px rgba(255, 0, 255, 0.3); }
+            50% { box-shadow: 0 0 50px rgba(0, 255, 255, 0.8), 0 0 80px rgba(255, 0, 255, 0.5); }
+        }
+
+        .stress-hint {
+            margin-top: 20px;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.9rem;
+        }
+
+        #doodle-game {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 450px;
+        }
+
+        .doodle-canvas {
+            width: 100%;
+            height: 400px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid var(--card-border);
+            border-radius: 12px;
+            cursor: crosshair;
+        }
+
+        .doodle-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .color-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 3px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .color-btn:hover, .color-btn.active {
+            border-color: #fff;
+            transform: scale(1.1);
+        }
+
+        .color-btn.cyan { background: var(--neon-cyan); }
+        .color-btn.pink { background: var(--neon-pink); }
+        .color-btn.yellow { background: var(--neon-yellow); }
+        .color-btn.green { background: var(--neon-green); }
+
+        .clear-btn {
+            padding: 10px 20px;
+            background: transparent;
+            border: 1px solid var(--neon-pink);
+            color: var(--neon-pink);
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .clear-btn:hover {
+            background: var(--neon-pink);
+            color: #000;
+        }
+
+        #type-game {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 450px;
+            text-align: center;
+        }
+
+        .type-word {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3rem;
+            color: var(--neon-cyan);
+            text-shadow: 0 0 20px var(--neon-cyan);
+            margin-bottom: 30px;
+            min-height: 60px;
+        }
+
+        .type-word.hit {
+            animation: typeHit 0.3s ease;
+        }
+
+        @keyframes typeHit {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3); color: var(--neon-yellow); }
+            100% { transform: scale(0); opacity: 0; }
+        }
+
+        .type-input {
+            font-size: 1.5rem;
+            padding: 15px 30px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid var(--card-border);
+            color: #fff;
+            border-radius: 10px;
+            text-align: center;
+            width: 300px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .type-input:focus {
+            border-color: var(--neon-pink);
+            box-shadow: 0 0 20px rgba(255, 0, 255, 0.4);
+        }
+
+        .score-display {
+            margin-top: 20px;
+            font-family: 'Orbitron', sans-serif;
+            color: var(--neon-yellow);
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 1.8rem; }
+            .game-tabs { gap: 10px; }
+            .tab-btn { padding: 10px 15px; font-size: 0.8rem; }
+            .game-area { padding: 15px; min-height: 400px; }
+            .stress-ball { width: 150px; height: 150px; }
+            .type-word { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>RELAXATION ZONE</h1>
+            <p class="subtitle">放松空间 · 释放压力</p>
+        </header>
+
+        <div class="game-tabs">
+            <button class="tab-btn active" data-game="bubble">🫧 弹跳小球</button>
+            <button class="tab-btn" data-game="stress">🔴 压力球</button>
+            <button class="tab-btn" data-game="doodle">🎨 涂鸦画布</button>
+            <button class="tab-btn" data-game="type">⌨️ 打字减压</button>
+        </div>
+
+        <div class="game-area">
+            <div id="bubble-game" class="game-panel active">
+                <p style="text-align: center; color: rgba(255,255,255,0.5); margin-bottom: 20px;">点击小球爆炸解压</p>
+            </div>
+
+            <div id="stress-game" class="game-panel">
+                <div class="stress-ball" id="stressBall"></div>
+                <p class="stress-hint">按住并拖拽挤压球体</p>
+            </div>
+
+            <div id="doodle-game" class="game-panel">
+                <canvas class="doodle-canvas" id="doodleCanvas"></canvas>
+                <div class="doodle-controls">
+                    <button class="color-btn cyan active" data-color="#00ffff"></button>
+                    <button class="color-btn pink" data-color="#ff00ff"></button>
+                    <button class="color-btn yellow" data-color="#ffff00"></button>
+                    <button class="color-btn green" data-color="#00ff88"></button>
+                    <button class="clear-btn" id="clearCanvas">清空</button>
+                </div>
+            </div>
+
+            <div id="type-game" class="game-panel">
+                <div class="type-word" id="typeWord"></div>
+                <input type="text" class="type-input" id="typeInput" placeholder="输入上方文字" autocomplete="off">
+                <div class="score-display">得分: <span id="score">0</span></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const tabs = document.querySelectorAll('.tab-btn');
+        const panels = document.querySelectorAll('.game-panel');
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                tabs.forEach(t => t.classList.remove('active'));
+                panels.forEach(p => p.classList.remove('active'));
+                tab.classList.add('active');
+                document.getElementById(tab.dataset.game + '-game').classList.add('active');
+            });
+        });
+
+        const bubbleGame = document.getElementById('bubble-game');
+        const bubbleColors = ['#00ffff', '#ff00ff', '#ffff00', '#00ff88', '#ff6b6b', '#6b6bff'];
+
+        function createBubble() {
+            const bubble = document.createElement('div');
+            bubble.className = 'bubble';
+            const size = Math.random() * 60 + 40;
+            const color = bubbleColors[Math.floor(Math.random() * bubbleColors.length)];
+            bubble.style.width = size + 'px';
+            bubble.style.height = size + 'px';
+            bubble.style.background = `radial-gradient(circle at 30% 30%, ${color}, transparent)`;
+            bubble.style.boxShadow = `0 0 20px ${color}`;
+            bubble.style.left = Math.random() * (bubbleGame.clientWidth - size) + 'px';
+            bubble.style.top = Math.random() * (bubbleGame.clientHeight - size) + 'px';
+            bubble.style.animationDelay = Math.random() * 2 + 's';
+            
+            bubble.addEventListener('click', () => {
+                bubble.classList.add('explode');
+                setTimeout(() => bubble.remove(), 400);
+                setTimeout(createBubble, 500);
+            });
+            
+            bubbleGame.appendChild(bubble);
+        }
+
+        for (let i = 0; i < 8; i++) {
+            setTimeout(createBubble, i * 200);
+        }
+
+        const stressBall = document.getElementById('stressBall');
+        let isDragging = false;
+
+        stressBall.addEventListener('mousedown', () => {
+            isDragging = true;
+            stressBall.classList.add('squeezed');
+        });
+
+        document.addEventListener('mouseup', () => {
+            if (isDragging) {
+                isDragging = false;
+                stressBall.classList.remove('squeezed');
+            }
+        });
+
+        stressBall.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            stressBall.classList.add('squeezed');
+        });
+
+        stressBall.addEventListener('touchend', () => {
+            stressBall.classList.remove('squeezed');
+        });
+
+        const canvas = document.getElementById('doodleCanvas');
+        const ctx = canvas.getContext('2d');
+        let isDrawing = false;
+        let currentColor = '#00ffff';
+
+        function resizeCanvas() {
+            canvas.width = canvas.parentElement.clientWidth - 40;
+            canvas.height = 360;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        canvas.addEventListener('mousedown', startDraw);
+        canvas.addEventListener('mousemove', draw);
+        canvas.addEventListener('mouseup', stopDraw);
+        canvas.addEventListener('mouseleave', stopDraw);
+        canvas.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            startDraw(e.touches[0]);
+        });
+        canvas.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            draw(e.touches[0]);
+        });
+        canvas.addEventListener('touchend', stopDraw);
+
+        function startDraw(e) {
+            isDrawing = true;
+            draw(e);
+        }
+
+        function draw(e) {
+            if (!isDrawing) return;
+            const rect = canvas.getBoundingClientRect();
+            const x = (e.clientX || e.pageX) - rect.left;
+            const y = (e.clientY || e.pageY) - rect.top;
+            
+            ctx.lineWidth = 4;
+            ctx.lineCap = 'round';
+            ctx.strokeStyle = currentColor;
+            ctx.shadowColor = currentColor;
+            ctx.shadowBlur = 15;
+            ctx.lineTo(x, y);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+        }
+
+        function stopDraw() {
+            isDrawing = false;
+            ctx.beginPath();
+        }
+
+        document.querySelectorAll('.color-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentColor = btn.dataset.color;
+            });
+        });
+
+        document.getElementById('clearCanvas').addEventListener('click', () => {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        });
+
+        const words = ['放松', '解压', '平静', '舒缓', '轻松', '愉悦', '自在', '舒适', '安宁', '放松'];
+        const typeWord = document.getElementById('typeWord');
+        const typeInput = document.getElementById('typeInput');
+        const scoreDisplay = document.getElementById('score');
+        let score = 0;
+        let currentWord = '';
+
+        function newWord() {
+            currentWord = words[Math.floor(Math.random() * words.length)];
+            typeWord.textContent = currentWord;
+            typeWord.classList.remove('hit');
+        }
+
+        newWord();
+
+        typeInput.addEventListener('input', () => {
+            if (typeInput.value === currentWord) {
+                score += 10;
+                scoreDisplay.textContent = score;
+                typeWord.classList.add('hit');
+                typeInput.value = '';
+                setTimeout(newWord, 300);
+            }
+        });
+
+        typeInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                typeInput.value = '';
+            }
+        });
+    </script>
+</body>
+</html>
+
+
+
+
+
+        
+
+
+
+    
+  <input type="text" name="林志润" id="">
+  <img src="" alt="">
+</body>
+</html> 天天开心
